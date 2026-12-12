@@ -95,3 +95,15 @@ test('shows fictional users while disabling all account and role changes', async
   for (const checkbox of within(dialog).getAllByRole('checkbox')) expect(checkbox).toBeDisabled();
   for (const button of within(dialog).getAllByRole('button', { name: 'Passwort zurücksetzen' })) expect(button).toBeDisabled();
 });
+
+test('links the demo footer to the legal notice and privacy policy in the selected language', async () => {
+  render(<App />);
+  const footer = within(screen.getByRole('contentinfo'));
+  expect(screen.getByRole('link', { name: /Sicherheitsarchitektur/ })).toHaveAttribute('href', 'https://video-vault.de/de/sicherheit.html');
+  expect(footer.getByRole('link', { name: 'Impressum' })).toHaveAttribute('href', 'https://video-vault.de/de/impressum.html');
+  expect(footer.getByRole('link', { name: 'Datenschutz' })).toHaveAttribute('href', 'https://video-vault.de/de/datenschutz.html');
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Sprache wechseln' }));
+  expect(screen.getByRole('link', { name: /Security architecture/ })).toHaveAttribute('href', 'https://video-vault.de/en/security.html');
+  expect(footer.getByRole('link', { name: 'Legal notice' })).toHaveAttribute('href', 'https://video-vault.de/en/imprint.html');
+  expect(footer.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', 'https://video-vault.de/en/privacy.html');
+});
