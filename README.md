@@ -16,7 +16,7 @@ An independent copy of the VideoVault frontend, adapted into a public, read-only
 
 Uploads, edits, deletes, account changes, user-management changes and comment submission are visibly disabled. There are no API write handlers behind them. All demo content is intentionally public and unencrypted; the application prominently explains that this differs from a real encrypted archive. Do not put private videos or real installation files into this repository.
 
-The original application is at [video-vault-org/video-vault-webapp](https://github.com/video-vault-org/video-vault-webapp); its [security architecture](https://video-vault.de/SECURITY-ARCHITECTURE.html) describes the real product, not security guarantees for this public demo.
+The original application is at [video-vault-org/video-vault-webapp](https://github.com/video-vault-org/video-vault-webapp); its [security architecture](https://video-vault.de/en/security.html) describes the real product, not security guarantees for this public demo.
 
 ## Run and build
 

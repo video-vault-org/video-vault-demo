@@ -8,7 +8,7 @@ import { ThemeSelect } from './components/ThemeSelect';
 import { Users } from './components/Users';
 
 const WEBSITE = 'https://video-vault.de/';
-const SECURITY = 'https://video-vault.de/SECURITY-ARCHITECTURE.html';
+const SECURITY = { de: 'https://video-vault.de/de/sicherheit.html', en: 'https://video-vault.de/en/security.html' };
 
 const Archive = function () {
   const { t, language } = useLanguage();
@@ -187,7 +187,7 @@ const Application = function () {
         </a>
         <nav>
           <ThemeSelect />
-          <a href={SECURITY} target="_blank" rel="noreferrer">
+          <a href={SECURITY[language]} target="_blank" rel="noreferrer">
             {t('Sicherheitsarchitektur', 'Security architecture')} ↗
           </a>
           <button className="language" aria-label={t('Sprache wechseln', 'Change language')} onClick={() => setLanguage(language === 'de' ? 'en' : 'de')}>
@@ -209,6 +209,12 @@ const Application = function () {
         <a href={WEBSITE} target="_blank" rel="noreferrer">
           <img src="/videovault-logo.png" alt="" />
           Powered by <strong>VideoVault</strong> ↗
+        </a>
+        <a href={`${WEBSITE}${language}/${language === 'de' ? 'impressum' : 'imprint'}.html`} target="_blank" rel="noreferrer">
+          {t('Impressum', 'Legal notice')}
+        </a>
+        <a href={`${WEBSITE}${language}/${language === 'de' ? 'datenschutz' : 'privacy'}.html`} target="_blank" rel="noreferrer">
+          {t('Datenschutz', 'Privacy')}
         </a>
         <span>{t('Beispieldaten · Nur zum Ausprobieren', 'Sample data · For exploration only')}</span>
       </footer>
