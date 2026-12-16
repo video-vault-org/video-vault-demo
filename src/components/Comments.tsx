@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { commentPage } from '../lib/demo';
+import { commentPage, commentPageSize } from '../lib/demo';
 import { Dialog, useLanguage } from '../lib/ui';
 
 const Comments = function ({ videoId, close }: { videoId: string; close: () => void }) {
   const { t, language } = useLanguage();
   const [pages, setPages] = useState(1);
-  const page = commentPage(videoId, 0, pages * 2);
+  const page = commentPage(videoId, 0, pages * commentPageSize);
   const readOnly = t('In der schreibgeschützten Demo nicht verfügbar.', 'Unavailable in this read-only demo.');
 
   return (

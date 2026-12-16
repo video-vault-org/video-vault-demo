@@ -113,8 +113,10 @@ const comments: readonly DemoComment[] = [
   }
 ];
 
+const commentPageSize = 50;
+
 /** Return fresh paginated records in creation order; no mutable state is persisted. */
-const commentPage = function (videoId: string, offset = 0, pageSize = 2): { comments: DemoComment[]; next: number | null } {
+const commentPage = function (videoId: string, offset = 0, pageSize = commentPageSize): { comments: DemoComment[]; next: number | null } {
   if (!examples.some((item) => item.id === videoId)) return { comments: [], next: null };
   const ordered = [...comments].sort((a, b) => b.created.localeCompare(a.created));
   const end = offset + pageSize;
@@ -123,5 +125,5 @@ const commentPage = function (videoId: string, offset = 0, pageSize = 2): { comm
 
 const mediaPath = (videoId: string, kind: 'video' | 'thumbnail') => `/demo/${videoId}.${kind === 'video' ? 'mp4' : 'jpg'}`;
 
-export { config, videos, commentPage, mediaPath };
+export { config, videos, commentPageSize, commentPage, mediaPath };
 export type { DemoComment };

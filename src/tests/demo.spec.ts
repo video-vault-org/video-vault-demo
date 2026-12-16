@@ -10,7 +10,8 @@ test('has built-in bilingual content and deterministic recording-date order', ()
 });
 
 test('returns independent data, paginated comments and an empty final cursor', () => {
-  const first = commentPage('lake');
+  expect(commentPage('lake').comments).toHaveLength(4);
+  const first = commentPage('lake', 0, 2);
   expect(first.comments.map((comment) => comment.commentId)).toEqual(['c2', 'c3']);
   expect(first.next).toBe(2);
   expect(commentPage('lake', first.next!).next).toBeNull();

@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../App';
+import { config } from '../lib/demo';
 
 const details = async function () {
   const actor = userEvent.setup();
@@ -54,16 +55,14 @@ describe('read-only static demo', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  test('paginates comments, shows edited dates and tombstones and prevents writes', async () => {
+  test('shows the full first page of comments, shows edited dates and tombstones and prevents writes', async () => {
     render(<App />);
     const actor = await details();
     await actor.click(screen.getByRole('button', { name: 'Kommentare' }));
     const dialog = screen.getByRole('dialog', { name: 'Kommentare' });
-    expect(dialog.querySelectorAll('.comment')).toHaveLength(2);
     expect(dialog.querySelector('time')).toHaveAttribute('dateTime', '2026-08-12T12:10:00Z');
     expect(within(dialog).getByLabelText('Dein Kommentar')).toBeDisabled();
     expect(within(dialog).getByRole('button', { name: 'Speichern' })).toBeDisabled();
-    await actor.click(within(dialog).getByRole('button', { name: 'Weitere Kommentare laden' }));
     expect(dialog.querySelectorAll('.comment')).toHaveLength(4);
     expect(within(dialog).getByText('Gelöscht')).toBeVisible();
     expect(within(dialog).queryByRole('button', { name: 'Weitere Kommentare laden' })).not.toBeInTheDocument();
@@ -106,4 +105,44 @@ test('links the demo footer to the legal notice and privacy policy in the select
   expect(screen.getByRole('link', { name: /Security architecture/ })).toHaveAttribute('href', 'https://video-vault.de/en/security.html');
   expect(footer.getByRole('link', { name: 'Legal notice' })).toHaveAttribute('href', 'https://video-vault.de/en/imprint.html');
   expect(footer.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', 'https://video-vault.de/en/privacy.html');
+});
+
+test('reports actual download progress, rejects truncated responses and supports retry and cancellation', async () => {
+  let stream!: ReadableStreamDefaultController<Uint8Array>;
+  const fetchClip = vi.fn().mockImplementationOnce(() => new Response(new ReadableStream({
+    start(controller) {
+      stream = controller;
+      controller.enqueue(new Uint8Array([1, 2]));
+    }
+  }), { headers: { 'Content-Length': '8', 'Content-Type': 'video/mp4' } })).mockImplementationOnce(
+    (_url, { signal }) => new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason)))
+  );
+  vi.stubGlobal('fetch', fetchClip);
+  render(<App />);
+  const actor = await details();
+  const link = screen.getByRole('link', { name: 'Herunterladen' });
+  await actor.click(link);
+  expect(await screen.findByText('Download: 25%')).toBeVisible();
+  await actor.click(link);
+  expect(fetchClip).toHaveBeenCalledTimes(1);
+  stream.close();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Download fehlgeschlagen');
+  await actor.click(link);
+  await actor.click(screen.getByRole('button', { name: 'Download abbrechen' }));
+  expect(await screen.findByText('Download abgebrochen.')).toBeVisible();
+  await actor.click(screen.getByRole('button', { name: 'Hinweis schließen' }));
+  expect(screen.queryByText('Download abgebrochen.')).not.toBeInTheDocument();
+});
+
+test('uses the configured recording time format in the overlay', async () => {
+  const withTime = config.meta.recorded.withTime;
+  try {
+    config.meta.recorded.withTime = true;
+    render(<App />);
+    await details();
+    const dialog = screen.getByRole('dialog', { name: 'Ein Sommer am See' });
+    expect(dialog.querySelector('.recorded')?.textContent).toBe(document.querySelector('.video-card .recorded')?.textContent);
+  } finally {
+    config.meta.recorded.withTime = withTime;
+  }
 });

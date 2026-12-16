@@ -181,7 +181,7 @@ const Application = function () {
   return (
     <div className="app-shell">
       <header className="site-header">
-        <a className="brand" href="/">
+        <a className="brand" href="/" onClick={(event) => event.preventDefault()}>
           <img src="/logo.png" alt="" />
           <span>{config.app.title}</span>
         </a>
