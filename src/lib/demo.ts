@@ -31,8 +31,8 @@ const examples = [
     id: 'lake',
     title: { de: 'Ein Sommer am See', en: 'A summer by the lake' },
     description: {
-      de: 'Wasser, Berge und ein ruhiger Morgen. Diese animierte Landschaftsillustration zeigt, wie ein Video mit Beschreibung und eigenen Metadaten im gemeinsamen Archiv erscheint. Öffne die Details und sieh dir auch die Beispielkommentare an.',
-      en: 'Water, mountains and a quiet morning. This animated landscape illustration shows how a video with a description and custom metadata appears in the shared archive. Open the details and explore the example comments.'
+      de: 'Wasser, Berge und ein ruhiger Morgen. Diese animierte Landschaftsillustration zeigt, wie ein Video mit Beschreibung und eigenen Metadaten im gemeinsamen Archiv erscheint. Öffne die Details und sieh dir auch die Beispielkommentare an.\n\n00:00 Am See\n00:04 Blick auf die Berge',
+      en: 'Water, mountains and a quiet morning. This animated landscape illustration shows how a video with a description and custom metadata appears in the shared archive. Open the details and explore the example comments.\n\n00:00 By the lake\n00:04 Mountain view'
     },
     date: '2026-08-12',
     people: ['Alex', 'Sam'],
@@ -75,7 +75,7 @@ const videos = function (language: Language): PlainVideo[] {
     plainDescription: item.description[language],
     recorded: `${item.date}T00:00:00.000Z`,
     lastModified: `${item.date}T12:00:00.000Z`,
-    meta: { people: [...item.people], category: item.category, location: item.location[language] },
+    meta: { __duration: 8, people: [...item.people], category: item.category, location: item.location[language] },
     videoMimeType: 'video/mp4',
     thumbnailMimeType: 'image/jpeg',
     deleted: false
@@ -86,7 +86,7 @@ const comments: readonly DemoComment[] = [
   {
     commentId: 'c1',
     displayName: 'Alex',
-    content: { de: 'So könnte eine gemeinsame Erinnerung aussehen.', en: 'This is what a shared memory could look like.' },
+    content: { de: '00:02 So könnte eine gemeinsame Erinnerung aussehen.', en: '00:02 This is what a shared memory could look like.' },
     created: '2026-08-12T12:00:00Z',
     lastModified: '2026-08-12T12:00:00Z',
     edited: false,

@@ -15,6 +15,7 @@ test('public gallery, filters, translations, themes and read-only actions', asyn
   await page.screenshot({ path: test.info().outputPath('gallery.png'), fullPage: true });
   await expect(page.getByRole('button', { name: /Video hinzufügen/ })).toBeDisabled();
   await expect(page.getByLabel('Passwort', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Filter', exact: true }).click();
   await page.getByLabel('Kategorie', { exact: true }).selectOption('Freizeit / Leisure');
   await expect(page.locator('.video-card')).toHaveCount(1);
   await page.getByRole('button', { name: 'Zurücksetzen', exact: true }).click();
@@ -48,8 +49,13 @@ test('native media playback, title-based download and example comments', async (
   expect(download.suggestedFilename()).toBe('Ein Sommer am See.mp4');
   await expect(page.getByText(/Alle Daten an den Browser übertragen/)).toBeVisible();
   expect(await readFile((await download.path())!)).toEqual(await readFile('public/demo/lake.mp4'));
+  await page.locator('video').evaluate(video => (video as HTMLVideoElement).pause());
+  await page.getByRole('navigation', {name:'Kapitel'}).getByRole('button', {name:/Blick auf die Berge/}).click();
+  await expect.poll(() => page.locator('video').evaluate(video => (video as HTMLVideoElement).currentTime)).toBeCloseTo(4,1);
   await page.getByRole('button', { name: 'Kommentare', exact: true }).click();
-  const comments = page.getByRole('dialog', { name: 'Kommentare', exact: true });
+  const comments = page.getByRole('region', { name: 'Kommentare', exact: true });
+  await comments.getByRole('button',{name:'00:02'}).click();
+  await expect.poll(() => page.locator('video').evaluate(video => (video as HTMLVideoElement).currentTime)).toBeCloseTo(2,1);
   await expect(comments.locator('time')).toHaveAttribute('datetime', '2026-08-12T12:10:00Z');
   await expect(comments.getByRole('button', { name: 'Weitere Kommentare laden' })).toHaveCount(0);
   await expect(comments.locator('.comment')).toHaveCount(4);
@@ -94,13 +100,17 @@ test('header contains all controls when the demo navigation wraps', async ({ pag
   await expect(page.locator('.video-card')).toHaveCount(3);
   const header = page.locator('.site-header');
   for (const language of ['de', 'en']) {
-    if (language === 'en') await header.locator('.language').click();
+    if (language === 'en') {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await header.locator('.language').click();
+    }
     for (const width of [390, 650, 651, 744, 820, 965, 966, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       const fits = await header.evaluate((element) => {
         const bounds = element.getBoundingClientRect();
         return Array.from(element.querySelectorAll('button, a, select')).every((control) => {
           const box = control.getBoundingClientRect();
+          if (!box.width || !box.height) return true;
           return box.top >= bounds.top && box.bottom <= bounds.bottom && box.left >= bounds.left && box.right <= bounds.right;
         });
       });

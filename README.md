@@ -7,8 +7,8 @@ An independent copy of the VideoVault frontend, adapted into a public, read-only
 ## What works
 
 - Three bundled, animated landscape illustrations with thumbnails, descriptions, recording dates and example metadata.
-- Search, configured filters, sorting and complete video details.
-- Native video playback and title-based downloads from the same static host.
+- Search, collapsible filters with multi-value matching, sorting, local favorites and full video details.
+- Local playback positions, chapter and comment timestamps, shareable video links and title-based downloads from the same static host.
 - Read-only example comments with pagination, edited timestamps and deleted placeholders.
 - Read-only account and user-management views with fictional users and disabled role changes.
 - German/English switching and light/dark/system themes; these preferences are saved locally.

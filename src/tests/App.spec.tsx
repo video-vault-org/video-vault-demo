@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../App';
 import { config } from '../lib/demo';
@@ -20,6 +20,7 @@ describe('read-only static demo', () => {
     expect(screen.queryByLabelText('Passwort')).not.toBeInTheDocument();
     expect(screen.getByRole('complementary', { name: 'Demo-Hinweis' })).toHaveTextContent('nicht verschlüsselt');
     expect(screen.getByRole('button', { name: /Video hinzufügen/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: /Benutzermenü|User menu/ }));
     expect(screen.getByRole('button', { name: 'Benutzerverwaltung' })).toBeEnabled();
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -27,15 +28,16 @@ describe('read-only static demo', () => {
   test('combines search, configured filters and dates, then resets', async () => {
     render(<App />);
     const actor = userEvent.setup();
+    await actor.click(screen.getByRole('button', { name: 'Filter' }));
     await actor.selectOptions(screen.getByLabelText('Kategorie'), 'Freizeit / Leisure');
     expect(screen.getAllByRole('heading', { level: 2 }).map((n) => n.textContent)).toEqual(['Ein Abend im Garten']);
     await actor.click(screen.getByRole('button', { name: 'Zurücksetzen' }));
-    await actor.type(screen.getByRole('searchbox', { name: 'Personen' }), 'Sam');
+    await actor.type(screen.getByLabelText('Personen'), 'Sam');
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2);
     await actor.type(screen.getByRole('searchbox', { name: 'Videos durchsuchen' }), 'Wolken');
     expect(screen.getAllByRole('heading', { level: 2 }).map((n) => n.textContent)).toEqual(['Unterwegs in den Bergen']);
     await actor.clear(screen.getByRole('searchbox', { name: 'Videos durchsuchen' }));
-    await actor.clear(screen.getByRole('searchbox', { name: 'Personen' }));
+    await actor.clear(screen.getByLabelText('Personen'));
     await actor.type(screen.getByRole('searchbox', { name: 'Videos durchsuchen' }), 'no-such-video');
     expect(screen.getByText('Keine passenden Videos')).toBeVisible();
     await actor.click(screen.getByRole('button', { name: 'Zurücksetzen' }));
@@ -49,6 +51,7 @@ describe('read-only static demo', () => {
     expect(dialog.querySelector('video')).toHaveAttribute('src', '/demo/lake.mp4');
     expect(within(dialog).getByRole('link', { name: 'Herunterladen' })).toHaveAttribute('download', 'Ein Sommer am See.mp4');
     expect(within(dialog).getByText('Am See')).toBeVisible();
+    await actor.click(within(dialog).getByText('Weitere Aktionen'));
     expect(within(dialog).getByRole('button', { name: 'Bearbeiten' })).toBeDisabled();
     expect(within(dialog).getByRole('button', { name: 'Löschen' })).toBeDisabled();
     await actor.click(within(dialog).getByRole('button', { name: 'Schließen' }));
@@ -59,14 +62,14 @@ describe('read-only static demo', () => {
     render(<App />);
     const actor = await details();
     await actor.click(screen.getByRole('button', { name: 'Kommentare' }));
-    const dialog = screen.getByRole('dialog', { name: 'Kommentare' });
+    const dialog = screen.getByRole('region', { name: 'Kommentare' });
     expect(dialog.querySelector('time')).toHaveAttribute('dateTime', '2026-08-12T12:10:00Z');
     expect(within(dialog).getByLabelText('Dein Kommentar')).toBeDisabled();
     expect(within(dialog).getByRole('button', { name: 'Speichern' })).toBeDisabled();
     expect(dialog.querySelectorAll('.comment')).toHaveLength(4);
     expect(within(dialog).getByText('Gelöscht')).toBeVisible();
     expect(within(dialog).queryByRole('button', { name: 'Weitere Kommentare laden' })).not.toBeInTheDocument();
-    await actor.click(within(dialog).getByRole('button', { name: 'Schließen' }));
+    await actor.click(screen.getByRole('button', { name: 'Details' }));
     expect(screen.getByRole('dialog', { name: 'Ein Sommer am See' })).toBeVisible();
   });
 
@@ -76,6 +79,7 @@ describe('read-only static demo', () => {
     await actor.click(screen.getByRole('button', { name: 'Sprache wechseln' }));
     expect(screen.getByRole('heading', { name: 'A summer by the lake' })).toBeVisible();
     expect(localStorage.getItem('videovault.demo.language')).toBe('en');
+    fireEvent.click(screen.getByRole('button', { name: /Benutzermenü|User menu/ }));
     await actor.click(screen.getByRole('button', { name: 'My account' }));
     const dialog = screen.getByRole('dialog', { name: 'My account' });
     expect(within(dialog).getByRole('button', { name: 'Change password' })).toBeDisabled();
@@ -87,6 +91,7 @@ describe('read-only static demo', () => {
 test('shows fictional users while disabling all account and role changes', async () => {
   render(<App />);
   const actor = userEvent.setup();
+  fireEvent.click(screen.getByRole('button', { name: /Benutzermenü|User menu/ }));
   await actor.click(screen.getByRole('button', { name: 'Benutzerverwaltung' }));
   const dialog = screen.getByRole('dialog', { name: 'Benutzerverwaltung' });
   expect(within(dialog).getByRole('heading', { name: 'Alex' })).toBeVisible();
@@ -97,6 +102,7 @@ test('shows fictional users while disabling all account and role changes', async
 
 test('links the demo footer to the legal notice and privacy policy in the selected language', async () => {
   render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: /Benutzermenü|User menu/ }));
   const footer = within(screen.getByRole('contentinfo'));
   expect(screen.getByRole('link', { name: /Sicherheitsarchitektur/ })).toHaveAttribute('href', 'https://video-vault.de/de/sicherheit.html');
   expect(footer.getByRole('link', { name: 'Impressum' })).toHaveAttribute('href', 'https://video-vault.de/de/impressum.html');
@@ -123,6 +129,7 @@ test('reports actual download progress, rejects truncated responses and supports
   const link = screen.getByRole('link', { name: 'Herunterladen' });
   await actor.click(link);
   expect(await screen.findByText('Download: 25%')).toBeVisible();
+  expect(screen.getByRole('progressbar', {name:'Download-Fortschritt'})).toBeVisible();
   await actor.click(link);
   expect(fetchClip).toHaveBeenCalledTimes(1);
   stream.close();
