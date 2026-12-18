@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Dialog, useLanguage } from '../lib/ui';
 
 const users = [
@@ -7,6 +8,7 @@ const users = [
 ];
 
 const Users = function ({ close }: { close: () => void }) {
+  const [selected, select] = useState(users[0]);
   const { t } = useLanguage();
   const readOnly = t('In der schreibgeschützten Demo nicht verfügbar.', 'Unavailable in this read-only demo.');
   return (
@@ -15,34 +17,39 @@ const Users = function ({ close }: { close: () => void }) {
       <button className="primary" disabled title={readOnly}>
         {t('Nutzer hinzufügen', 'Add user')}
       </button>
-      {users.map((user) => (
-        <article className="comment" key={user.username}>
-          <h3>{user.displayName}</h3>
-          <p>@{user.username}</p>
+      <div className="user-layout">
+        <div className="user-list">
+          {users.map((user) => (
+            <button key={user.username} aria-pressed={selected === user} onClick={() => select(user)}>
+              {user.displayName}
+              <small>@{user.username}</small>
+            </button>
+          ))}
+        </div>
+        <section>
+          <h3>{selected.displayName}</h3>
+          <label className="field">
+            {t('Benutzername', 'Username')}
+            <input disabled value={selected.username} />
+          </label>
+          <label className="field">
+            {t('Anzeigename', 'Display name')}
+            <input disabled value={selected.displayName} />
+          </label>
           <div className="actions">
-            <label>
-              <input type="checkbox" checked={user.admin} disabled readOnly /> Admin
-            </label>
-            <label>
-              <input type="checkbox" checked={user.editor} disabled readOnly /> Editor
-            </label>
-            <label>
-              <input type="checkbox" checked={user.moderator} disabled readOnly /> Moderator
-            </label>
+            <label><input type="checkbox" checked={selected.admin} disabled /> Administrator</label>
+            <label><input type="checkbox" checked={selected.editor} disabled /> {t('Redakteur', 'Editor')}</label>
+            <label><input type="checkbox" checked={selected.moderator} disabled /> Moderator</label>
           </div>
           <div className="actions">
+            <button disabled title={readOnly}>{t('Speichern', 'Save')}</button>
             <button disabled title={readOnly}>
-              {t('Bearbeiten', 'Edit')}
+              {t('Passwort zurücksetzen & Link erzeugen', 'Reset password & create link')}
             </button>
-            <button disabled title={readOnly}>
-              {t('Passwort zurücksetzen', 'Reset password')}
-            </button>
-            <button disabled className="danger" title={readOnly}>
-              {t('Löschen', 'Delete')}
-            </button>
+            <button disabled className="danger" title={readOnly}>{t('Nutzer löschen', 'Delete user')}</button>
           </div>
-        </article>
-      ))}
+        </section>
+      </div>
     </Dialog>
   );
 };

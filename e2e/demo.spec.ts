@@ -14,6 +14,7 @@ test('public gallery, filters, translations, themes and read-only actions', asyn
   await expect(page.locator('.video-card')).toHaveCount(3);
   await page.screenshot({ path: test.info().outputPath('gallery.png'), fullPage: true });
   await expect(page.getByRole('button', { name: /Video hinzufügen/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Ordner importieren' })).toBeDisabled();
   await expect(page.getByLabel('Passwort', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Filter', exact: true }).click();
   await page.getByLabel('Kategorie', { exact: true }).selectOption('Freizeit / Leisure');
@@ -27,6 +28,7 @@ test('public gallery, filters, translations, themes and read-only actions', asyn
   await page.getByRole('combobox', { name: 'Design', exact: true }).selectOption('dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'Sprache wechseln' }).click();
+  await expect(page.getByRole('button', { name: 'Import folder' })).toBeDisabled();
   await expect(page.getByRole('heading', { name: 'A summer by the lake', exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'A summer by the lake', exact: true })).toBeVisible();
@@ -38,6 +40,8 @@ test('native media playback, title-based download and example comments', async (
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await page.getByRole('button', { name: 'Mehr Details', exact: true }).first().click();
+  await expect(page.getByRole('button', { name: 'Für Offline-Wiedergabe speichern' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Kinoabend starten' })).toBeDisabled();
   await expect.poll(() => page.locator('video').evaluate((video) => (video as HTMLVideoElement).readyState)).toBeGreaterThanOrEqual(2);
   await page.locator('video').evaluate(async (video) => {
     await (video as HTMLVideoElement).play();
@@ -117,4 +121,22 @@ test('header contains all controls when the demo navigation wraps', async ({ pag
       expect(fits, `${language} at ${width}px`).toBe(true);
     }
   }
+});
+
+test('English storage and user management dialogs remain read-only', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Sprache wechseln' }).click();
+  const menu = page.getByRole('button', { name: 'User menu' });
+  await menu.click();
+  await page.getByRole('button', { name: 'Storage and integrity' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText(/Sample values/)).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Start integrity check' })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await menu.click();
+  await page.getByRole('button', { name: 'User management' }).click();
+  await dialog.getByRole('button', { name: /Robin/ }).click();
+  await expect(dialog.getByLabel('Moderator')).toBeChecked();
+  await expect(dialog.getByLabel('Username')).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
 });

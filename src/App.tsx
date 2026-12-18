@@ -7,6 +7,7 @@ import { Icon } from './components/Icon';
 import type { PlainVideo } from './lib/types';
 import { Dialog, LanguageProvider, useLanguage } from './lib/ui';
 import { VideoOverlay } from './components/VideoOverlay';
+import { StorageManagement } from './components/StorageManagement';
 import { Users } from './components/Users';
 
 const WEBSITE = 'https://video-vault.de/';
@@ -16,6 +17,8 @@ const Archive = function () {
   const videos = useMemo(() => demoVideos(language), [language]);
   const [selected, setSelected] = useState<PlainVideo>(),
     [account, setAccount] = useState(false),
+    [storage, setStorage] = useState(false),
+    [cancelled, setCancelled] = useState(false),
     [management, setManagement] = useState(false),
     [notice, setNotice] = useState('');
   const readOnly = t('In der schreibgeschützten Demo nicht verfügbar.', 'Unavailable in this read-only demo.');
@@ -41,7 +44,14 @@ const Archive = function () {
     history.replaceState(null, '', location.pathname + location.search);
   }, [videos, link, selected]);
 
-  const closePlayer = function () {
+  useEffect(() => {
+    if (!cancelled) return;
+    const timer = window.setTimeout(() => setCancelled(false), 8000);
+    return () => window.clearTimeout(timer);
+  }, [cancelled]);
+
+  const closePlayer = function (downloadCancelled: boolean) {
+    setCancelled(downloadCancelled);
     setSelected(undefined);
     setLink(null);
   };
@@ -60,6 +70,7 @@ const Archive = function () {
     <>
       <Header title={config.app.title} name="Demo" username="demo">
         <button onClick={() => setAccount(true)}>{t('Mein Konto', 'My account')}</button>
+        <button onClick={() => setStorage(true)}>{t('Speicher und Integrität', 'Storage and integrity')}</button>
         <button onClick={() => setManagement(true)}>{t('Benutzerverwaltung', 'User management')}</button>
         <button
           onClick={() =>
@@ -103,6 +114,9 @@ const Archive = function () {
             <button className="primary" disabled title={readOnly}>
               <Icon name="add" /> {t('Video hinzufügen', 'Add video')}
             </button>
+            <button disabled title={readOnly}>
+              {t('Ordner importieren', 'Import folder')}
+            </button>
           </div>
         </div>
 
@@ -117,6 +131,7 @@ const Archive = function () {
           open={(v, autoplay) => {
             setLink(null);
             setPlay(autoplay);
+            setCancelled(false);
             setSelected(v);
           }}
           thumbnail={(v) => (
@@ -139,6 +154,13 @@ const Archive = function () {
           close={closePlayer}
         />
       )}
+      {cancelled && (
+        <aside className="notice download-toast" role="status" aria-label={t('Download abgebrochen', 'Download cancelled')} aria-atomic="true">
+          <p>{t('Download wegen Verlassen der Videoansicht abgebrochen.', 'Download cancelled because you left the video view.')}</p>
+          <button onClick={() => setCancelled(false)}>{t('Hinweis schließen', 'Dismiss notice')}</button>
+        </aside>
+      )}
+      {storage && <StorageManagement videos={videos} close={() => setStorage(false)} />}
       {management && <Users close={() => setManagement(false)} />}
       {account && (
         <Dialog title={t('Mein Konto', 'My account')} close={() => setAccount(false)}>
@@ -161,6 +183,9 @@ const Archive = function () {
           <div className="actions">
             <button disabled title={readOnly}>
               {t('Anzeigenamen ändern', 'Change display name')}
+            </button>
+            <button disabled title={readOnly}>
+              {t('Benutzernamen ändern', 'Change username')}
             </button>
             <button disabled title={readOnly}>
               {t('Passwort ändern', 'Change password')}
