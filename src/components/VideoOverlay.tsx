@@ -14,7 +14,7 @@ import './player.css';
 
 interface VideoOverlayProps {
   video: PlainVideo;
-  close: () => void;
+  close: (downloadCancelled: boolean) => void;
   autoPlay?: boolean;
   startAt?: number;
   favorite?: boolean;
@@ -28,6 +28,7 @@ const VideoOverlay = function ({ video, close, autoPlay, startAt, favorite, togg
   const download = useDownload(src, `${video.plainTitle}.mp4`);
   const readOnly = t('In der schreibgeschützten Demo nicht verfügbar.', 'Unavailable in this read-only demo.');
 
+  const [playbackFailed, setPlaybackFailed] = useState(false);
   const downloading = download.pending;
   const { player, setPlayer, duration, resume, seek } = usePlayback({
     videoId: video.videoId,
@@ -55,7 +56,7 @@ const VideoOverlay = function ({ video, close, autoPlay, startAt, favorite, togg
     <Dialog
       title={video.plainTitle}
       close={() => {
-        if (!downloading || confirm(preventClose)) close();
+        if (!downloading || confirm(preventClose)) close(downloading);
       }}
     >
       <div className="player-layout">
@@ -67,9 +68,16 @@ const VideoOverlay = function ({ video, close, autoPlay, startAt, favorite, togg
               playsInline
               preload="metadata"
               src={src}
+              onError={() => setPlaybackFailed(true)}
+              onLoadedData={() => setPlaybackFailed(false)}
               poster={mediaPath(video.videoId, 'thumbnail')}
             />
           </div>
+          {playbackFailed && (
+            <p className="error" role="alert">
+              {t('Wiedergabe fehlgeschlagen. Verbindung oder Dateiformat prüfen.', 'Playback failed. Check the connection or file format.')}
+            </p>
+          )}
           {resume > 0 && (
             <button className="link-button" onClick={() => seek(0)}>
               {t(`Fortgesetzt bei ${clock(resume)} · Von vorn beginnen`, `Resumed at ${clock(resume)} · Start over`)}
@@ -105,6 +113,9 @@ const VideoOverlay = function ({ video, close, autoPlay, startAt, favorite, togg
             >
               {t('Herunterladen', 'Download')}
             </a>
+            <button disabled title={readOnly}>
+              {t('Für Offline-Wiedergabe speichern', 'Save for offline playback')}
+            </button>
             <details className="video-more">
               <summary>{t('Weitere Aktionen', 'More actions')}</summary>
               <div
@@ -143,6 +154,9 @@ const VideoOverlay = function ({ video, close, autoPlay, startAt, favorite, togg
               )}
             </section>
           )}
+          <div className="actions">
+            <button disabled title={readOnly}>{t('Kinoabend starten', 'Start watch party')}</button>
+          </div>
         </div>
         <div className="player-side">
           <div className="player-tabs">
